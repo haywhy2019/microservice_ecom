@@ -1,0 +1,81 @@
+package com.flint.microservice.product.service.imp;
+
+import com.flint.microservice.product.ProductRepository;
+import com.flint.microservice.product.dto.ProductRequest;
+import com.flint.microservice.product.dto.ProductResponse;
+import com.flint.microservice.product.model.Product;
+import com.flint.microservice.product.service.ProductService;
+import lombok.RequiredArgsConstructor;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class ProductServiceImp implements ProductService {
+
+    private final ProductRepository productRepository;
+
+    public ProductResponse createProduct(ProductRequest productRequest) {
+        Product product = Product.builder()
+                .name(productRequest.name())
+                .description(productRequest.description())
+                .price(productRequest.price())
+                .build();
+        Product savedProduct =  productRepository.save(product);
+        log.info("Product {} is saved", savedProduct.getId());
+        return mapToProductResponse(savedProduct);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductResponse> getProducts() {
+
+        return productRepository.findAll()
+                .stream()
+                .map(this::mapToProductResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ProductResponse getProductById(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
+        return mapToProductResponse(product);
+    }
+
+    @Override
+    public ProductResponse updateProduct(Long id, ProductRequest productRequest) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
+
+        product.setName(productRequest.name());
+        product.setDescription(productRequest.description());
+        product.setPrice(productRequest.price());
+        Product updatedProduct = productRepository.save(product);
+        log.info("Product {} is updated", updatedProduct.getId());
+        return mapToProductResponse(updatedProduct);
+    }
+
+    @Override
+    public void deleteProduct(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
+        productRepository.delete(product);
+        log.info("Product {} is deleted", id);
+    }
+
+    private ProductResponse mapToProductResponse(Product product) {
+
+        return new ProductResponse(
+                String.valueOf(product.getId()),
+                product.getName(),
+                product.getDescription(),
+                product.getPrice()
+        );
+    }
+
+}

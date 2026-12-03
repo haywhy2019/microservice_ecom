@@ -22,7 +22,7 @@ class ProductServiceApplicationTests {
 
 	@Test
 	void shouldCreateProduct() {
-		ProductRequest productRequest = new ProductRequest(null, "Laptop", "Gaming laptop", new BigDecimal("1299.99"));
+		ProductRequest productRequest = new ProductRequest("Laptop", "Gaming laptop", new BigDecimal("1299.99"));
 
 		ProductResponse response = productService.createProduct(productRequest);
 
