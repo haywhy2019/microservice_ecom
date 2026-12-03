@@ -5,6 +5,7 @@ import com.flint.microservice.product.dto.ProductRequest;
 import com.flint.microservice.product.dto.ProductResponse;
 import com.flint.microservice.product.model.Product;
 import com.flint.microservice.product.service.ProductService;
+import com.flint.microservice.product.utils.mapToProductResponse;
 import lombok.RequiredArgsConstructor;
 
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+
+import static com.flint.microservice.product.utils.mapToProductResponse.mapToProductResponse;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +28,9 @@ public class ProductServiceImp implements ProductService {
                 .name(productRequest.name())
                 .description(productRequest.description())
                 .price(productRequest.price())
+                .sku(productRequest.sku())
+                .category(productRequest.category())
+                .imageUrl(productRequest.imageUrl())
                 .build();
         Product savedProduct =  productRepository.save(product);
         log.info("Product {} is saved", savedProduct.getId());
@@ -36,7 +42,7 @@ public class ProductServiceImp implements ProductService {
 
         return productRepository.findAll()
                 .stream()
-                .map(this::mapToProductResponse)
+                .map(mapToProductResponse::mapToProductResponse)
                 .toList();
     }
 
@@ -55,6 +61,9 @@ public class ProductServiceImp implements ProductService {
         product.setName(productRequest.name());
         product.setDescription(productRequest.description());
         product.setPrice(productRequest.price());
+        product.setSku(productRequest.sku());
+        product.setCategory(productRequest.category());
+        product.setImageUrl(productRequest.imageUrl());
         Product updatedProduct = productRepository.save(product);
         log.info("Product {} is updated", updatedProduct.getId());
         return mapToProductResponse(updatedProduct);
@@ -66,16 +75,6 @@ public class ProductServiceImp implements ProductService {
                 .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
         productRepository.delete(product);
         log.info("Product {} is deleted", id);
-    }
-
-    private ProductResponse mapToProductResponse(Product product) {
-
-        return new ProductResponse(
-                String.valueOf(product.getId()),
-                product.getName(),
-                product.getDescription(),
-                product.getPrice()
-        );
     }
 
 }
